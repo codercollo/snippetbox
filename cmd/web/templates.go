@@ -2,10 +2,12 @@ package main
 
 import (
 	"html/template"
+	"io/fs"
 	"path/filepath"
 	"time"
 
 	"github.com/codercollo/snippetbox/internal/models"
+	"github.com/codercollo/snippetbox/ui"
 	//Define a templateData type to act as the holding structure for
 	//any dynamic data that we want to pass to our HTML templates.
 	//At the moment it only contains one field, but we'll add more
@@ -15,12 +17,16 @@ import (
 // Include a Snippets field in the templateData struct
 // Add a CurrentYear field to the templateData struct
 // Add a Form field wiht the type "any"
+// Add a isAuthenticated Field to the templateData struct
+// Add a CSRFToken field
 type templateData struct {
-	Snippet     models.Snippet
-	Snippets    []models.Snippet
-	CurrentYear int
-	Form        any
-	Flash       string
+	Snippet         models.Snippet
+	Snippets        []models.Snippet
+	CurrentYear     int
+	Form            any
+	Flash           string
+	IsAuthenticated bool
+	CSRFToken       string
 }
 
 // create a humanDate function which returns a nicely formatted string
@@ -45,7 +51,16 @@ func newTemplateCache() (map[string]*template.Template, error) {
 	//us a slice of all the filepaths for our application 'page' templates
 	//like: [ui/html/pages/home.tmpl ui/html/pages/wiew.tmpl]
 
-	pages, err := filepath.Glob("./ui/html/pages/*.tmpl")
+	// pages, err := filepath.Glob("./ui/html/pages/*.tmpl")
+	// if err != nil {
+	// 	return nil, err
+	// }
+
+	//Use fs.Glob() to get a slice of all filepaths in the ui.Files embedded
+	//filesystem which match the pattern 'html/pages/*.tmpl'.This essentially
+	//gives us a slice of all the 'page' templates for the application, just
+	//like before.
+	pages, err := fs.Glob(ui.Files, "html/pages/*.tmpl")
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +69,6 @@ func newTemplateCache() (map[string]*template.Template, error) {
 	for _, page := range pages {
 		//extract the file name (like 'home.tmpl') from the full filepath
 		//and assign it to the name variable
-
 		name := filepath.Base(page)
 
 		//create a slice containing the filepaths for our base template,
@@ -76,12 +90,28 @@ func newTemplateCache() (map[string]*template.Template, error) {
 		// 	return nil, err
 		// }
 
-		ts, err := template.New(name).Funcs(functions).ParseFiles("./ui/html/base.tmpl")
-		if err != nil {
-			return nil, err
+		// ts, err := template.New(name).Funcs(functions).ParseFiles("./ui/html/base.tmpl")
+		// if err != nil {
+		// 	return nil, err
+		// }
+
+		//Create a slice containing the filepath patterns for the templates we
+		//want to parse.
+		patterns := []string{
+			"html/base.tmpl",
+			"html/partials/*.tmpl",
+			page,
 		}
+
 		//Call ParseGlob() *on this template set* to add any partials
-		ts, err = ts.ParseGlob("./ui/html/partials/*.tmpl")
+		// ts, err = ts.ParseFiles(page)
+		// if err != nil {
+		// 	return nil, err
+		// }
+
+		//Use ParseFS() instead of ParseFiles() to parse the template files
+		//from the ui.Files embedded filesystem
+		ts, err := template.New(name).Funcs(functions).ParseFS(ui.Files, patterns...)
 		if err != nil {
 			return nil, err
 		}
@@ -93,10 +123,10 @@ func newTemplateCache() (map[string]*template.Template, error) {
 		// }
 
 		//Call ParseFiles() *on this template set* to add the page template
-		ts, err = ts.ParseFiles(page)
-		if err != nil {
-			return nil, err
-		}
+		// ts, err = ts.ParseFiles(page)
+		// if err != nil {
+		// 	return nil, err
+		// }
 
 		//Add the template set to the map, using the name of the page
 		//(like 'home.tmpl') as the key
