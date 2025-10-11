@@ -47,6 +47,10 @@ func (app *application) routes() http.Handler {
 	//Unprotected application routes using the "dynamic" middleware chain
 	//use the nosurf middleware on all our 'dynamic' routes
 	//Add the authenticate() middleware to the chain
+
+	//Add a new GET /ping route
+	mux.HandleFunc("GET /ping", ping)
+
 	dynamic := alice.New(app.sessionManager.LoadAndSave, noSurf, app.authenticated)
 
 	mux.Handle("GET /{$}", dynamic.ThenFunc(app.home))

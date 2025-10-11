@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+
 	"strconv"
 
 	//"strings"
@@ -473,12 +474,14 @@ func (app *application) userSignup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) userSignupPost(w http.ResponseWriter, r *http.Request) {
+
 	//Declare a zero-valued instance of our userSignupForm struct
 	var form userSignupForm
 
 	//Parse the form data into the userSignupForm struct
 	err := app.decodePostForm(r, &form)
 	if err != nil {
+
 		app.clientError(w, http.StatusBadRequest)
 		return
 	}
@@ -618,4 +621,8 @@ func (app *application) userLogoutPost(w http.ResponseWriter, r *http.Request) {
 	//redirect the user to application's home page
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 
+}
+
+func ping(w http.ResponseWriter, r *http.Request) {
+	w.Write([]byte("OK"))
 }

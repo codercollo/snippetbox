@@ -35,13 +35,16 @@ import (
 // Add a formDecoder field to hold a pointer to a form.Decoder instance
 // Add a new sessionManager field to the application struct
 // Add a new users field to the application struct
+// update to new interface types ; UserModelInterface  and  SnippetModelInterface
 type application struct {
-	logger         *slog.Logger
-	snippets       *models.SnippetModel
+	logger *slog.Logger
+	//snippets       *models.SnippetModel
+	snippets       models.SnippetModelInterface
 	templateCache  map[string]*template.Template
 	formDecoder    *form.Decoder
 	sessionManager *scs.SessionManager
-	users          *models.UserModel
+	//users          *models.UserModel
+	users models.UserModelInterface
 }
 
 func main() {

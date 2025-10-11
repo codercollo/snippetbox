@@ -85,6 +85,7 @@ func noSurf(next http.Handler) http.Handler {
 		HttpOnly: true,
 		Path:     "/",
 		Secure:   true,
+		//SameSite: http.SameSiteLaxMode, // Add this line
 	})
 	return csrfHandler
 }
