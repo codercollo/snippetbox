@@ -44,7 +44,8 @@ func newTestApplication(t *testing.T) *application {
 	sessionManager.Cookie.Secure = true
 	// Add this: ensure session cookie is available in tests
 	//sessionManager.Cookie.SameSite = http.SameSiteLaxMode
-
+	// Add these lines:
+	//
 	return &application{
 		logger:         slog.New(slog.DiscardHandler),
 		snippets:       &mocks.SnippetModel{}, //Use the mock

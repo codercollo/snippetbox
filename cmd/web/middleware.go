@@ -64,6 +64,9 @@ func (app *application) requiredAuthentication(next http.Handler) http.Handler {
 		//return from the middleware chain so that no subsequent handlerd in the
 		//chain are executed.
 		if !app.isAuthenticated(r) {
+			//Add the path that the user is truing to access to their session
+			//data
+			app.sessionManager.Put(r.Context(), "redirectPathAfterLogin", r.URL.Path)
 			http.Redirect(w, r, "/user/login", http.StatusSeeOther)
 			return
 		}

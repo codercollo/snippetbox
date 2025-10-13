@@ -36,6 +36,7 @@ import (
 // Add a new sessionManager field to the application struct
 // Add a new users field to the application struct
 // update to new interface types ; UserModelInterface  and  SnippetModelInterface
+// Add a new debug field
 type application struct {
 	logger *slog.Logger
 	//snippets       *models.SnippetModel
@@ -45,6 +46,7 @@ type application struct {
 	sessionManager *scs.SessionManager
 	//users          *models.UserModel
 	users models.UserModelInterface
+	debug bool
 }
 
 func main() {
@@ -65,9 +67,11 @@ func main() {
 	//define a new command line flag for the MySQL DSN string
 	dsn := flag.String("dsn", "web:c@ndyBAR111@tcp(localhost:3306)/snippetbox?parseTime=true", "MySQL data source name")
 
+	//Create a new debug flag with the default value of false
+	debug := flag.Bool("debug", false, "Enable debug mode")
+
 	//pool into the separete openDB() function below we pass openDB() the DSN
 	//from the command-line flag
-
 	db, err := openDB(*dsn)
 	if err != nil {
 		logger.Error(err.Error())
@@ -111,6 +115,7 @@ func main() {
 	//And add it to the application dependencies
 	//Add the session manager to our application dependencies
 	//Initialize a models.UserModel instance and add it to the application dependecies
+	//Add the debug flag value to the application struct
 	app := &application{
 		logger:         logger,
 		snippets:       &models.SnippetModel{DB: db},
@@ -118,6 +123,7 @@ func main() {
 		formDecoder:    formDecoder,
 		sessionManager: sessionManager,
 		users:          &models.UserModel{DB: db},
+		debug:          *debug,
 	}
 
 	// mux := http.NewServeMux()
